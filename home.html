@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodReady - Disaster Preparedness & Flood Response</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #0066cc;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        header {
+            background-color: #003366;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 4px solid #ff9933;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        nav {
+            background-color: #004080;
+            padding: 0.8rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        nav ul {
+            max-width: 1200px;
+            margin: 0 auto;
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: #ff9933;
+            color: #003366;
+        }
+
+        nav a:focus {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .alert-banner {
+            background-color: #ff3333;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .alert-banner.show {
+            display: block;
+        }
+
+        /* Sections */
+        section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        section h2 {
+            color: #003366;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #ff9933;
+            font-size: 1.8rem;
+        }
+
+        section h3 {
+            color: #004080;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        
+        .card {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #ff9933;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #003366;
+            margin-top: 0;
+        }
+
+        
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .emergency-card {
+            background: #fff3e0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #ff9933;
+        }
+
+        .emergency-card .number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #cc3300;
+            margin: 0.5rem 0;
+        }
+
+        .emergency-card .service {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #003366;
+        }
+
+        
+        .shelter-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+        }
+
+        .shelter-table th {
+            background: #003366;
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+        }
+
+        .shelter-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .shelter-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .shelter-table tr:hover {
+            background: #fff3e0;
+        }
+
+       
+        .tips-list {
+            list-style: none;
+        }
+
+        .tips-list li {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #ff9933;
+        }
+
+        .tips-list li strong {
+            color: #003366;
+        }
+
+        
+        .phase-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .phase-header {
+            background: #003366;
+            color: white;
+            padding: 1rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .phase-content {
+            padding: 1.5rem;
+        }
+
+        .phase-content ul {
+            padding-left: 1.5rem;
+        }
+
+        .phase-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        
+        .links-list {
+            list-style: none;
+        }
+
+        .links-list li {
+            margin-bottom: 0.8rem;
+        }
+
+        .links-list a {
+            color: #0066cc;
+            text-decoration: none;
+            padding: 0.5rem 0;
+            display: inline-block;
+            border-bottom: 1px solid transparent;
+        }
+
+        .links-list a:hover {
+            color: #ff9933;
+            border-bottom-color: #ff9933;
+        }
+
+        .links-list a:focus {
+            outline: 2px solid #ff9933;
+            padding: 0.5rem;
+        }
+
+        
+        .btn {
+            display: inline-block;
+            background: #ff9933;
+            color: #003366;
+            padding: 0.8rem 1.5rem;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #ffad5c;
+        }
+
+        .btn:focus {
+            outline: 2px solid #003366;
+            outline-offset: 2px;
+        }
+
+        
+        .weather-widget {
+            background: linear-gradient(135deg, #83a4d4, #b6fbff);
+            padding: 1.5rem;
+            border-radius: 8px;
+            color: #003366;
+            margin: 1.5rem 0;
+        }
+
+        .weather-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .weather-temp {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        
+        footer {
+            background: #003366;
+            color: white;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            color: #ff9933;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section p, .footer-section a {
+            color: #ccc;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: #ff9933;
+        }
+
+        .zip-form {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .zip-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .zip-form input:focus {
+            outline: none;
+            border-color: #ff9933;
+        }
+
+       
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            section {
+                padding: 1.5rem;
+            }
+
+            .emergency-card .number {
+                font-size: 1.4rem;
+            }
+
+            .shelter-table {
+                font-size: 0.9rem;
+            }
+
+            .shelter-table th, 
+            .shelter-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grid-3, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .emergency-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .weather-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header>
+        <div class="header-content">
+            <h1><marquee>🌊</marquee> FloodReady</h1>
+            <p>Your trusted source for flood preparedness and emergency response</p>
+        </div>
+    </header>
+
+    <nav aria-label="Main navigation">
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#before">Before Flood</a></li>
+            <li><a href="#during">During Flood</a></li>
+            <li><a href="#after">After Flood</a></li>
+            <li><a href="#emergency">Emergency Contacts</a></li>
+            <li><a href="#shelters">Safe Shelters</a></li>
+            <li><a href="#resources">Resources</a></li>
+        </ul>
+    </nav>
+
+    <main id="main-content" class="container">
+        <div id="alertBanner" class="alert-banner" role="alert">
+            ⚠️ FLOOD WARNING: Heavy rainfall expected. Monitor local news and prepare for possible evacuation. ⚠️
+        </div>
+
+        
+        <section id="home" aria-labelledby="home-heading">
+            <h2 id="home-heading">Flood Preparedness & Response</h2>
+            
+            <div class="weather-widget">
+                <h3>Current Weather Update</h3>
+                <div class="weather-info">
+                    <div class="weather-temp" id="weatherTemp">72°F</div>
+                    <div>
+                        <p><strong>Conditions:</strong> <span id="weatherCondition">Partly Cloudy</span></p>
+                        <p><strong>Flood Risk:</strong> <span id="floodRisk">Low</span></p>
+                        <p><strong>Last Updated:</strong> <span id="weatherTime">Just now</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="zip-form">
+                <input type="text" id="zipCode" placeholder="Enter your zip code for local alerts" aria-label="Zip code">
+                <button class="btn" onclick="getLocalAlerts()">Get Local Alerts</button>
+            </div>
+
+            <p>Welcome to FloodReady, your comprehensive resource for flood preparedness and emergency response. This site provides essential information to help you and your family stay safe before, during, and after a flood.</p>
+        </section>
+
+        
+        <div class="grid-3">
+        
+            <section id="before" class="phase-card" aria-labelledby="before-heading">
+                <div class="phase-header">BEFORE A FLOOD</div>
+                <div class="phase-content">
+                    <h3 id="before-heading" style="display: none;">Before Flood Guidelines</h3>
+                    <ul>
+                        <li><strong>Know your risk:</strong> Check if you're in a flood-prone area</li>
+                        <li><strong>Create a plan:</strong> Establish evacuation routes and communication</li>
+                        <li><strong>Build a kit:</strong> Prepare emergency supplies (water, food, meds)</li>
+                        <li><strong>Document:</strong> Take photos of belongings for insurance</li>
+                        <li><strong>Protect:</strong> Move valuables to higher ground</li>
+                        <li><strong>Prepare:</strong> Install sump pumps and check drainage</li>
+                        <li><strong>Stay informed:</strong> Sign up for emergency alerts</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- During Flood -->
+            <section id="during" class="phase-card" aria-labelledby="during-heading">
+                <div class="phase-header">DURING A FLOOD</div>
+                <div class="phase-content">
+                    <h3 id="during-heading" style="display: none;">During Flood Guidelines</h3>
+                    <ul>
+                        <li><strong>Stay informed:</strong> Listen to emergency alerts</li>
+                        <li><strong>Move to high ground:</strong> Evacuate immediately if told</li>
+                        <li><strong>Avoid floodwater:</strong> Don't walk or drive through it</li>
+                        <li><strong>Stay away from power lines:</strong> Electrocution risk</li>
+                        <li><strong>Don't use electronics:</strong> If wet or near water</li>
+                        <li><strong>Follow evacuation orders:</strong> Take your emergency kit</li>
+                        <li><strong>Help others:</strong> If safe to do so</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- After Flood -->
+            <section id="after" class="phase-card" aria-labelledby="after-heading">
+                <div class="phase-header">AFTER A FLOOD</div>
+                <div class="phase-content">
+                    <h3 id="after-heading" style="display: none;">After Flood Guidelines</h3>
+                    <ul>
+                        <li><strong>Wait for all-clear:</strong> Return home only when authorities say</li>
+                        <li><strong>Document damage:</strong> Take photos for insurance</li>
+                        <li><strong>Check for hazards:</strong> Gas leaks, structural damage</li>
+                        <li><strong>Clean safely:</strong> Wear protective gear</li>
+                        <li><strong>Prevent mold:</strong> Dry everything within 48 hours</li>
+                        <li><strong>Boil water:</strong> Until water is declared safe</li>
+                        <li><strong>Seek support:</strong> Contact relief organizations if needed</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        
+        <section id="emergency" aria-labelledby="emergency-heading">
+            <h2 id="emergency-heading"><marquee>📞</marquee> Emergency Contacts & Rescue Resources</h2>
+            
+            <div class="emergency-grid">
+                <div class="emergency-card">
+                    <div class="service">Emergency Services</div>
+                    <div class="number">911</div>
+                    <p>Police, Fire, Medical</p>
+                </div>
+                <div class="emergency-card">
+                    <div class="service">Flood Hotline</div>
+                    <div class="number">1-800-555-0123</div>
+                    <p>24/7 Flood Assistance</p>
+                </div>
+                <div class="emergency-card">
+                    <div class="service">Red Cross</div>
+                    <div class="number">1-800-555-0124</div>
+                    <p>Emergency Shelter Info</p>
+                </div>
+                <div class="emergency-card">
+                    <div class="service">FEMA</div>
+                    <div class="number">1-800-555-0125</div>
+                    <p>Disaster Assistance</p>
+                </div>
+            </div>
+
+            <h3>Local Rescue Resources</h3>
+            <ul class="tips-list">
+                <li><strong>Coast Guard Rescue:</strong> 1-800-555-0126 (Water rescues)</li>
+                <li><strong>Animal Rescue:</strong> 1-800-555-0127 (Pet evacuation)</li>
+                <li><strong>Medical Transport:</strong> 1-800-555-0128 (Ambulance services)</li>
+                <li><strong>Poison Control:</strong> 1-800-555-0129 (Chemical exposure)</li>
+            </ul>
+        </section>
+
+        <!-- Safe Shelters Section -->
+        <section id="shelters" aria-labelledby="shelters-heading">
+            <h2 id="shelters-heading"><marquee>🏠</marquee> Safe Shelters & Relief Centers</h2>
+            
+            <table class="shelter-table" aria-label="List of emergency shelters">
+                <thead>
+                    <tr>
+                        <th>Shelter Name</th>
+                        <th>Address</th>
+                        <th>Capacity</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Jomo Kenyatta University of agriculture and technology</td>
+                        <td>123 Juja</td>
+                        <td>2000 people</td>
+                        <td>+254712345678</td>
+                    </tr>
+                    <tr>
+                        <td>Multimedea university</td>
+                        <td>Ngong</td>
+                        <td>3500 people</td>
+                        <td>+25479823798</td>
+                    </tr>
+                    <tr>
+                        <td>Gratsa university</td>
+                        <td>Thika</td>
+                        <td>15000 people</td>
+                        <td>+254755234569</td>
+                    </tr>
+                    <tr>
+                        <td>Kenyatta University</td>
+                        <td>Kahawa Sukari</td>
+                        <td>5000 people</td>
+                        <td>+25470034570</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Relief Centers (Food, Water, Supplies)</h3>
+            <table class="shelter-table" aria-label="List of relief centers">
+                <thead>
+                    <tr>
+                        <th>Center Name</th>
+                        <th>Location</th>
+                        <th>Services</th>
+                        <th>Hours</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Red Cross Center</td>
+                        <td>Kibera Street</td>
+                        <td>Food, Water, First Aid</td>
+                        <td>24/7</td>
+                    </tr>
+                    <tr>
+                        <td>Kenya defence forces</td>
+                        <td>Nairobi CBD</td>
+                        <td>Meals, Clothing</td>
+                        <td>8am-8pm</td>
+                    </tr>
+                    <tr>
+                        <td>WHO </td>
+                        <td>Kariobangi</td>
+                        <td>Health Supplies</td>
+                        <td>9am-5pm</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Safety Tips Section -->
+        <section id="tips" aria-labelledby="tips-heading">
+            <h2 id="tips-heading">💡 Safety Tips & Community Support</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Flood Safety Tips</h3>
+                    <ul class="tips-list">
+                        <li><strong>Never drive through floodwater:</strong> 6 inches can sweep a car</li>
+                        <li><strong>Avoid walking in water:</strong> 6 inches can knock you down</li>
+                        <li><strong>Stay away from power lines:</strong> Electrocution risk</li>
+                        <li><strong>Turn off utilities:</strong> If instructed by authorities</li>
+                        <li><strong>Use flashlights:</strong> Not matches/candles (gas leaks)</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Community Support</h3>
+                    <ul class="tips-list">
+                        <li><strong>Volunteer Opportunities:</strong> Contact Red Cross to help</li>
+                        <li><strong>Donation Centers:</strong> Drop off supplies at local shelters</li>
+                        <li><strong>Neighbor Check-in:</strong> Help elderly and disabled neighbors</li>
+                        <li><strong>Community Meetings:</strong> Attend local preparedness workshops</li>
+                        <li><strong>Mental Health Support:</strong> Crisis hotline: 1-800-555-0130</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Recent Updates</h3>
+                <ul class="tips-list">
+                    <li><strong>March 18, 2026:</strong> River levels rising - Monitor conditions</li>
+                    <li><strong>March 17, 2026:</strong> Sandbag distribution at Public Works</li>
+                    <li><strong>March 16, 2026:</strong> Community preparedness meeting Wednesday</li>
+                    <li><strong>March 15, 2026:</strong> Emergency siren test scheduled for Friday</li>
+                </ul>
+            </div>
+        </section>
+
+        
+        <section id="resources" aria-labelledby="resources-heading">
+            <h2 id="resources-heading">🔗 Important Links & Resources</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Government Agencies</h3>
+                    <ul class="links-list">
+                        <li><a href="#" target="_blank">FEMA - Federal Emergency Management</a></li>
+                        <li><a href="#" target="_blank">National Weather Service</a></li>
+                        <li><a href="#" target="_blank">USGS Water Data</a></li>
+                        <li><a href="#" target="_blank">Local Emergency Management</a></li>
+                        <li><a href="#" target="_blank">CDC - Flood Safety</a></li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Humanitarian Organizations</h3>
+                    <ul class="links-list">
+                        <li><a href="#" target="_blank">American Red Cross</a></li>
+                        <li><a href="#" target="_blank">Salvation Army</a></li>
+                        <li><a href="#" target="_blank">UNICEF - Emergency Response</a></li>
+                        <li><a href="#" target="_blank">World Vision</a></li>
+                        <li><a href="#" target="_blank">Direct Relief</a></li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Weather Updates</h3>
+                    <ul class="links-list">
+                        <li><a href="#" target="_blank">National Hurricane Center</a></li>
+                        <li><a href="#" target="_blank">Weather Channel - Flood Alerts</a></li>
+                        <li><a href="#" target="_blank">Local News Weather</a></li>
+                        <li><a href="#" target="_blank">River Flood Forecasts</a></li>
+                        <li><a href="#" target="_blank">Radar & Satellite Imagery</a></li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Downloadable Resources</h3>
+                    <ul class="links-list">
+                        <li><a href="#" target="_blank">Emergency Checklist (PDF)</a></li>
+                        <li><a href="#" target="_blank">Family Communication Plan</a></li>
+                        <li><a href="#" target="_blank">Insurance Documentation Guide</a></li>
+                        <li><a href="#" target="_blank">First Aid Guide</a></li>
+                        <li><a href="#" target="_blank">Pet Preparedness Guide</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>FloodReady</h4>
+                <p>Providing essential flood preparedness information to help communities stay safe.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="#home">Home</a>
+                <a href="#before">Before a Flood</a>
+                <a href="#during">During a Flood</a>
+                <a href="#after">After a Flood</a>
+                <a href="#emergency">Emergency Contacts</a>
+            </div>
+            <div class="footer-section">
+                <h4>Emergency</h4>
+                <p>Emergency: 911</p>
+                <p>Flood Hotline:0800454555</p>
+                <p>Red Cross: 0707077007</p>
+            </div>
+            <div class="footer-section">
+                <h4>About</h4>
+                <p>© 2026 FloodReady</p>
+                <p>Last Updated: March 2026</p>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        
+
+        
+        function showAlert() {
+            document.getElementById('alertBanner').classList.add('show');
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBanner').classList.remove('show');
+        }
+
+        
+        function updateWeather() {
+            const conditions = ['Sunny', 'Partly Cloudy', 'Cloudy', 'Light Rain', 'Heavy Rain', 'Thunderstorms'];
+            const temps = [68, 72, 75, 70, 65, 78];
+            const risks = ['Low', 'Moderate', 'High', 'Severe'];
+            
+            const randomIndex = Math.floor(Math.random() * conditions.length);
+            const randomRisk = Math.floor(Math.random() * risks.length);
+            
+            document.getElementById('weatherTemp').textContent = temps[randomIndex] + '°F';
+            document.getElementById('weatherCondition').textContent = conditions[randomIndex];
+            document.getElementById('floodRisk').textContent = risks[randomRisk];
+            document.getElementById('weatherTime').textContent = new Date().toLocaleTimeString();
+        }
+
+        
+        setInterval(updateWeather, 30000);
+
+        
+        function getLocalAlerts() {
+            const zipCode = document.getElementById('zipCode').value;
+            if (zipCode) {
+                alert(`Checking alerts for zip code: ${zipCode}. In a real implementation, this would show local flood warnings.`);
+               
+                showAlert();
+            } else {
+                alert('Please enter a zip code');
+            }
+        }
+
+       
+        document.querySelectorAll('.emergency-card .number').forEach(el => {
+            const number = el.textContent;
+            if (number !== '911') {
+                el.addEventListener('click', () => {
+                    alert(`Calling ${number} - This is a demonstration. In a real emergency, this would initiate a call.`);
+                });
+            }
+       
+
+       
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize - show alert banner after 2 seconds for demo
+        setTimeout(showAlert, 2000);
+    </script>
+</body>
+</html>
